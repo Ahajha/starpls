@@ -374,6 +374,80 @@ mod tests {
     }
 
     #[test]
+    fn test_loop() {
+        check(
+            r#"
+def foo():
+    found = False
+    for i in range(10):
+        if found:
+            break
+        if i == 5:
+            found = True
+    return ""
+"#,
+            expect![[r#"
+                def main():
+                    'bb0: {
+                        data: Unreachable
+                        antecedents: []
+                    }
+
+                    'bb1: {
+                        data: Start
+                        antecedents: []
+                    }
+
+                    'bb2: {
+                        data: Start
+                        antecedents: []
+                    }
+
+                    'bb3: {
+                        data: Assign { expr: Id { idx: 0 }, name: Name("found"), execution_scope: Def(Id { idx: 7 }), source: Id { idx: 1 }, antecedent: Id { idx: 2 } }
+                        antecedents: ['bb2]
+                    }
+
+                    'bb4: {
+                        data: Call { expr: Id { idx: 4 }, antecedent: Id { idx: 3 } }
+                        antecedents: []
+                    }
+
+                    'bb5: {
+                        data: Assign { expr: Id { idx: 5 }, name: Name("i"), execution_scope: Def(Id { idx: 7 }), source: Id { idx: 4 }, antecedent: Id { idx: 4 } }
+                        antecedents: ['bb4]
+                    }
+
+                    'bb6: {
+                        data: Loop { antecedents: [Id { idx: 5 }, Id { idx: 9 }] }
+                        antecedents: ['bb5, 'bb9]
+                    }
+
+                    'bb7: {
+                        data: Branch { antecedents: [Id { idx: 6 }] }
+                        antecedents: ['bb6]
+                    }
+
+                    'bb8: {
+                        data: Branch { antecedents: [Id { idx: 6 }] }
+                        antecedents: ['bb6]
+                    }
+
+                    'bb9: {
+                        data: Branch { antecedents: [Id { idx: 10 }, Id { idx: 8 }] }
+                        antecedents: ['bb10, 'bb8]
+                    }
+
+                    'bb10: {
+                        data: Assign { expr: Id { idx: 10 }, name: Name("found"), execution_scope: Def(Id { idx: 7 }), source: Id { idx: 11 }, antecedent: Id { idx: 8 } }
+                        antecedents: ['bb8]
+                    }
+
+            "#]],
+        );
+    }
+
+    #[test]
     fn test_empty() {
         check(
             r#""#,

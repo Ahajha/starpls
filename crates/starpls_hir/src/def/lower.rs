@@ -104,7 +104,9 @@ impl LoweringContext<'_> {
         let statement = match stmt {
             ast::Statement::Def(node) => {
                 let name = self.lower_name_opt(node.name());
-                let spec = self.lower_func_type_opt(node.spec());
+                let spec = self
+                    .lower_func_type_opt(node.spec())
+                    .or_else(|| self.lower_func_type_opt_no_spec(&node));
                 let doc = node.doc().and_then(|doc| doc.value());
                 let params = self.lower_params_opt(
                     node.parameters(),
@@ -631,6 +633,28 @@ impl LoweringContext<'_> {
                 .unwrap_or(TypeRef::Unknown);
             FunctionTypeRef(params, ret_type_ref)
         })
+    }
+
+    fn lower_type_opt_no_spec(&self, node: ast::Parameter) -> TypeRef {
+        node.type_()
+            .map(Self::lower_type)
+            .unwrap_or(TypeRef::Unknown)
+    }
+
+    fn lower_func_type_opt_no_spec(&self, node: &ast::DefStmt) -> Option<FunctionTypeRef> {
+        let params = match node.parameters() {
+            Some(params) => params
+                .parameters()
+                .map(|param| self.lower_type_opt_no_spec(param))
+                .collect(),
+            None => vec![],
+        };
+        let ret_type_ref = node
+            .return_type()
+            .map(Self::lower_type)
+            .unwrap_or(TypeRef::Unknown);
+
+        Some(FunctionTypeRef(params, ret_type_ref))
     }
 
     fn lower_type(node: ast::Type) -> TypeRef {

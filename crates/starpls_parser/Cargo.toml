@@ -8,6 +8,7 @@ edition = "2024"
 [dependencies]
 drop_bomb = "0.1.5"
 starpls_lexer = { path = "../starpls_lexer" }
+log = "0.4.22"
 
 [dev-dependencies]
 expect-test = "1.4.1"

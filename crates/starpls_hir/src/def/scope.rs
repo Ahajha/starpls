@@ -355,6 +355,13 @@ impl ScopeCollector<'_> {
                 stmts,
             } => {
                 self.collect_expr(*iterable, *current, None);
+                // TODO: My guess is that this and the other fix are orthogonal but related.
+                // Damn train wifi, can't test :/
+                // It makes sense though, the param to `alloc_scope` indicates the parent.
+                // So in a statement like `for x in x.foo`, `x.foo` is in the existing
+                // parent scope, and `x` goes into a child scope. It actually seems like
+                // there was never a child scope in the first place?
+                *current = self.alloc_scope(*current);
                 targets.iter().copied().for_each(|expr| {
                     self.collect_expr(expr, *current, Some(*iterable));
                 });

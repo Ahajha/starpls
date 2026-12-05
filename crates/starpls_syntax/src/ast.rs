@@ -277,15 +277,33 @@ ast_node! {
     /// A function definition.
     DefStmt => DEF_STMT
     child parameters -> Parameters;
+    child return_type -> Type;
     child suite -> Suite;
     child name -> Name;
 }
 
 impl DefStmt {
     pub fn spec(&self) -> Option<FunctionType> {
+        // A "suite" is basically a list of statements. So we're getting the first
+        // statement and casting.
+        // Instead, we want something other than a suite.
+
+        // It's easy to tell if there's a type comment, so for now let's give that priority.
+        // Then, we can fall back to annotated types. We can consider deprioritizing + deprecating
+        // + removing type comments in the future.
+
+        // Temp: put back
         self.suite()
             .and_then(|suite| suite.type_comment())
             .and_then(|type_comment| type_comment.function_type())
+
+        // Ah, except a return type is computed, it's not just a raw part of the syntax tree.
+        // So we need something new.
+
+        //        FunctionType{}
+        //
+        //        None
+        //        self.return_type()
     }
 
     pub fn doc(&self) -> Option<String> {
@@ -835,6 +853,14 @@ impl Parameter {
         .and_then(|name| name.name())
         .map(|token| token.text().to_string())
     }
+
+    pub fn type_(&self) -> Option<Type> {
+        match self {
+            Parameter::Simple(param) => param.ptype(),
+            Parameter::ArgsList(_) => None,
+            Parameter::KwargsDict(_) => None,
+        }
+    }
 }
 
 impl AstNode for Parameter {
@@ -880,6 +906,7 @@ ast_node! {
     SimpleParameter => SIMPLE_PARAMETER
     child default -> Expression;
     child name -> Name;
+    child ptype -> Type;
 }
 
 ast_node! {

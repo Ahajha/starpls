@@ -5,6 +5,24 @@ load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("@bazel_skylib//lib:partial.bzl", "partial")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 
+# TODO: See if we can map `dict()` to `dict[EmptyUnspecified, EmptyUnspecified]`
+# I think generally we need a framework for args influencing the return type.
+# heck, can't. dict() just returns `dict[Unknown, Unknown]`.
+SAP = dict()
+
+# Okay actually you can't hash a list anyways lol.
+# Should probably emit a diagnostic for that.
+# BAG = {[]: 1}
+
+# BOG = BAG | {[2]: 2}
+
+# SOUP = {{}: 1}
+
+# Okay so starpls supports this, interesting.
+HIS = (1,)  # type: tuple[int,...]
+
+# TODO: also set()s
+
 npm_link_all_packages(name = "node_modules")
 
 ts_project(
